@@ -23,11 +23,15 @@ async function providerGet(path,params={}){
   return payload;
 }
 app.get('/api/fixtures',async(req,res)=>{
+  const live=req.query.live;
   const date=req.query.date;
-  if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({error:'Provide date as YYYY-MM-DD'});
+  if(live!=='all'&&(!date||!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))) return res.status(400).json({error:'Provide date as YYYY-MM-DD or live=all'});
   if(!KEY) return res.json({demo:true,response:[],results:0});
-  try{const payload=await providerGet('/fixtures',{date,timezone:'Africa/Accra'});res.json({demo:false,response:payload.response||[],results:payload.results||0});}
-  catch(err){res.status(err.status||502).json({error:err.message,details:err.details});}
+  try{
+    const params=live==='all'?{live:'all',timezone:'Africa/Accra'}:{date,timezone:'Africa/Accra'};
+    const payload=await providerGet('/fixtures',params);
+    res.json({demo:false,response:payload.response||[],results:payload.results||0,errors:payload.errors||{}});
+  }catch(err){res.status(err.status||502).json({error:err.message,details:err.details});}
 });
 app.get('/api/fixtures/:id',async(req,res)=>{
   const id=Number(req.params.id);
