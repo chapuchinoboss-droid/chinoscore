@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: chinoscore
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: API_FOOTBALL_KEY
+        sync: false
+      - key: NODE_ENV
+        value: production
